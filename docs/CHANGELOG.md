@@ -11,6 +11,10 @@ The CHANGELOG for the current development version is available at
 
 - Fix: `PandasMol2.rmsd()` now normalizes by the number of atoms it actually compared. With the default `heavy_only=True`, the sum of squared deviations over the hydrogen-filtered atoms was divided by the total atom count including the discarded hydrogens, silently understating the result by a factor of `sqrt(n_total / n_heavy)`. Addresses issue [#163](https://github.com/BioPandas/biopandas/issues/163).
 
+- Fix: `write_mmtf()` / `PandasMmtf.to_mmtf()` now write the correct single-letter code for each group. Every group used to get the code of the first residue in the structure (e.g. `S` for all 293 groups of 3eiy, waters included). Non-polymer groups are now written as `?`, as in RCSB MMTF files. Adds local round-trip tests for the MMTF writer. Addresses issue [#173](https://github.com/BioPandas/biopandas/issues/173).
+
+- Fix: `PandasMmtf.impute_element()` no longer fails with a `KeyError` on pandas 3. It now uses positional `.iloc` access, as `PandasPdb.impute_element()` does since [#157](https://github.com/BioPandas/biopandas/pull/157).
+
 - Fix: `PandasPdb.to_pdb()` no longer fails with a `TypeError` on structures with `ANISOU` records after `label_models()`. The `model_id` column is now skipped silently, like in `to_pdb_stream()`, and other unexpected `ANISOU` columns are skipped with a warning, as for `ATOM` and `HETATM`. Addresses issue [#124](https://github.com/BioPandas/biopandas/issues/124).
 
 - Fix: `line_idx` is now `int64` in empty record DataFrames (e.g. `ANISOU` for a file without anisotropic records) instead of `object`, matching non-empty frames. Addresses issue [#64](https://github.com/BioPandas/biopandas/issues/64).
