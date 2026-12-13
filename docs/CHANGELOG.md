@@ -5,6 +5,8 @@ The CHANGELOG for the current development version is available at
 
 ### Unreleased
 
+- Add `PandasMol2.parse_bonds()` to parse the Mol2 BOND section into a DataFrame (`bond_id`, `origin_atom_id`, `target_atom_id`, `bond_type`, `status_bits`), also stored in the new `PandasMol2.df_bonds` attribute. Bonds are parsed on request only, so `read_mol2` is unchanged. Addresses issue [#54](https://github.com/BioPandas/biopandas/issues/54).
+
 - Add `PandasPdb.to_fasta()` to export observed ATOM protein sequences by chain from an explicitly selected model, with configurable wrapping and optional file output.
 
 - Fix: parse the PDB v3.3 atomic charge notation (columns 79-80, e.g. `2+`, `1-`) as integer charges instead of floats, and write it back in spec-compliant notation. Also restores consistent integer dtypes between the PDB and MMTF readers on Windows. Addresses issue [#151](https://github.com/BioPandas/biopandas/issues/151). PR [#160](https://github.com/BioPandas/biopandas/pull/160)
@@ -14,6 +16,8 @@ The CHANGELOG for the current development version is available at
 - Fix: `PandasPdb.to_pdb()` no longer fails with a `TypeError` on structures with `ANISOU` records after `label_models()`. The `model_id` column is now skipped silently, like in `to_pdb_stream()`, and other unexpected `ANISOU` columns are skipped with a warning, as for `ATOM` and `HETATM`. Addresses issue [#124](https://github.com/BioPandas/biopandas/issues/124).
 
 - Fix: `line_idx` is now `int64` in empty record DataFrames (e.g. `ANISOU` for a file without anisotropic records) instead of `object`, matching non-empty frames. Addresses issue [#64](https://github.com/BioPandas/biopandas/issues/64).
+
+- Fix: `PandasMol2.read_mol2()` and `read_mol2_from_list()` no longer fail with an `UnboundLocalError` when the ATOM section is the last section of the input, with no blank line or other `@<TRIPOS>` record after it (e.g. a molecule without bonds). The ATOM section now runs to the end of the input in that case.
 
 - Fix: `PandasMmcif` no longer raises a `KeyError` for mmCIF files whose `_atom_site` loop lacks one of the columns in `mmcif_col_types` (e.g. `auth_atom_id`). Only the columns present in the file are cast. Addresses issue [#168](https://github.com/BioPandas/biopandas/issues/168).
 
