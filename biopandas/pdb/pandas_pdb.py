@@ -536,14 +536,16 @@ class PandasPdb(object):
         valids = tuple(pdb_records.keys())
         line_lists = {r: [] for r in valids}
         line_lists["OTHERS"] = []
+        fields = {
+            key: [slice(*column["line"]) for column in columns]
+            for key, columns in pdb_records.items()
+        }
         for line_num, line in enumerate(pdb_lines):
             if line.strip():
                 if line.startswith(valids):
                     record = line[:6].rstrip()
-                    line_ele = ["" for _ in range(len(pdb_records[record]) + 1)]
-                    for idx, ele in enumerate(pdb_records[record]):
-                        line_ele[idx] = line[ele["line"][0] : ele["line"][1]].strip()
-                    line_ele[-1] = line_num
+                    line_ele = [line[field].strip() for field in fields[record]]
+                    line_ele.append(line_num)
                     line_lists[record].append(line_ele)
                 else:
                     line_lists["OTHERS"].append(

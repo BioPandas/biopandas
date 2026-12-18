@@ -271,6 +271,19 @@ def test_read_pdb_from_list():
         assert ppdb.pdb_path == ""
 
 
+def test_mixed_record_fields_and_line_indices():
+    """Parse mixed records and preserve indices across blank lines."""
+    lines = four_eiy.splitlines(True)[:4]
+    lines.insert(2, "\n")
+    frames = PandasPdb().read_pdb_from_list(lines).df
+
+    assert frames["ATOM"]["line_idx"].tolist() == [1, 4]
+    assert frames["ATOM"]["x_coord"].tolist() == [-5.222, -5.748]
+    assert frames["ANISOU"]["line_idx"].tolist() == [3]
+    assert frames["ANISOU"]["U(1,2)"].tolist() == [-42]
+    assert frames["OTHERS"]["line_idx"].tolist() == [0]
+
+
 def test_line_idx_dtype_for_empty_records():
     ppdb = PandasPdb()
     ppdb.read_pdb(TESTDATA_FILENAME)
