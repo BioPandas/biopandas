@@ -257,6 +257,8 @@ class PandasPdb(object):
                 t[d] = self.df[d].copy()
 
         for sec in records:
+            if t[sec].empty:
+                continue
             t[sec]["element_symbol"] = t[sec][["atom_name", "element_symbol"]].apply(
                 lambda x: x.iloc[0][1] if len(x.iloc[1]) == 3 else x.iloc[0][0], axis=1
             )
