@@ -92,7 +92,12 @@ class PandasMmtf(object):
         for sec in records:
             t[sec]["element_symbol"] = t[sec][
                 ["atom_name", "element_symbol"]
-            ].apply(lambda x: x[0][1] if len(x[1]) == 3 else x[0][0], axis=1)
+            ].apply(
+                lambda x: (
+                    x.iloc[0][1] if len(x.iloc[1]) == 3 else x.iloc[0][0]
+                ),
+                axis=1,
+            )
         return t
 
     @staticmethod
@@ -817,9 +822,10 @@ def write_mmtf(df: pd.DataFrame, file_path: str):
                     group_type=group_type,  # Hack to ensure we can re-parse.
                     atom_count=len(residue_df),
                     bond_count=0,
-                    single_letter_code=_seq1(
-                        df.residue_name.unique()[0],
-                        charmap=protein_letters_3to1_extended,
+                    single_letter_code=(
+                        _seq1(resname, charmap=protein_letters_3to1_extended)
+                        if entity_type == "polymer"
+                        else "?"
                     ),
                     sequence_index=(
                         len(seq) - 1 if entity_type == "polymer" else -1
