@@ -12,6 +12,7 @@ else:
     import importlib_resources as pkg_resources
 
 import numpy as np
+import pytest
 
 import tests.pdb.data
 from biopandas.pdb import PandasPdb
@@ -503,3 +504,26 @@ def test_pdb_with_insertion_codes():
     ppdb = PandasPdb().read_pdb(PDB_2D7T_PATH)
     sequence = ppdb.amino3to1()
     assert "".join(sequence[50:60]["residue_name"].values) == "INPKSGDTNY"
+
+
+@pytest.mark.parametrize(
+    "residue_name, code",
+    [
+        ("ASH", "D"),
+        ("CYX", "C"),
+        ("GLH", "E"),
+        ("HID", "H"),
+        ("HIE", "H"),
+        ("HIP", "H"),
+        ("HYP", "P"),
+        ("MSE", "M"),
+        ("SEC", "U"),
+    ],
+)
+def test_noncanonical_residues(residue_name, code):
+    line = (
+        "ATOM      1  CA  %3s A   1      26.000  13.000   4.000"
+        "  1.00 20.00           C  \n" % residue_name
+    )
+    ppdb = PandasPdb().read_pdb_from_list([line])
+    assert list(ppdb.amino3to1()["residue_name"]) == [code]
