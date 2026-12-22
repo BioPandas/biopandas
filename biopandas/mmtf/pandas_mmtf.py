@@ -334,7 +334,7 @@ class PandasMmtf(object):
 
         records : iterable, default: None
             A list of PDB record sections in
-            {'ATOM', 'HETATM', 'ANISOU', 'OTHERS'} that are to be written.
+            {'ATOM', 'HETATM'} that are to be written.
             Writes all lines to PDB if `records=None`.
 
         gz : bool, default: False
@@ -356,28 +356,33 @@ class PandasMmtf(object):
         dfs = {r: self.df[r].copy() for r in records if not self.df[r].empty}
 
         for r in dfs:
-            for col in pdb_records[r]:
-                dfs[r][col["id"]] = dfs[r][col["id"]].apply(col["strf"])
-                dfs[r]["OUT"] = pd.Series("", index=dfs[r].index)
-
             for c in dfs[r].columns:
-                # fix issue where coordinates with four or more digits would
-                # cause issues because the columns become too wide
-                if c in {"x_coord", "y_coord", "z_coord"}:
-                    for idx in range(dfs[r][c].values.shape[0]):
-                        if len(dfs[r][c].values[idx]) > 8:
-                            dfs[r][c].values[idx] = str(
-                                dfs[r][c].values[idx]
-                            ).strip()
-                if c in {"line_idx", "OUT"}:
-                    pass
-                elif r in {"ATOM", "HETATM"} and c not in pdb_df_columns:
+                if c not in pdb_df_columns and c != "model_id":
                     warn(
                         "Column %s is not an expected column and"
                         " will be skipped." % c
                     )
+
+            # element symbols are upper case in PDB files, but not in MMTF
+            dfs[r]["element_symbol"] = dfs[r]["element_symbol"].str.upper()
+
+            # the order of the columns differs from the order in a PDB line
+            out = pd.Series("", index=dfs[r].index)
+            for col in pdb_records[r]:
+                if col["id"] in dfs[r].columns:
+                    values = dfs[r][col["id"]]
                 else:
-                    dfs[r]["OUT"] = dfs[r]["OUT"] + dfs[r][c]
+                    # MMTF has no blank columns and no segment identifier
+                    values = pd.Series("", index=dfs[r].index)
+                values = values.apply(col["strf"])
+                # fix issue where coordinates with four or more digits would
+                # cause issues because the columns become too wide
+                if col["id"] in {"x_coord", "y_coord", "z_coord"}:
+                    values = values.apply(
+                        lambda x: x.strip() if len(x) > 8 else x
+                    )
+                out = out + values
+            dfs[r]["OUT"] = out
 
         if pd_version < LooseVersion("0.17.0"):
             warn(
@@ -395,11 +400,18 @@ class PandasMmtf(object):
         else:
             df = pd.concat(dfs, sort=False)
 
-        df.sort_values(by="line_idx", inplace=True)
+        df = df.sort_values(by="atom_number", kind="stable")
 
         with openf(path, w_mode) as f:
 
-            s = df["OUT"].tolist()
+            if df["model_id"].nunique() > 1:
+                s = []
+                for model_id, model in df.groupby("model_id"):
+                    s.append("MODEL     %4d" % model_id)
+                    s.extend(model["OUT"])
+                    s.append("ENDMDL")
+            else:
+                s = df["OUT"].tolist()
             for idx in range(len(s)):
                 if len(s[idx]) < 80:
                     s[idx] = f"{s[idx]}{' ' * (80 - len(s[idx]))}"
