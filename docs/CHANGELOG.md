@@ -13,6 +13,8 @@ The CHANGELOG for the current development version is available at
 
 - Add `PandasPdb.to_fasta()` to export observed ATOM protein sequences by chain from an explicitly selected model, with configurable wrapping and optional file output.
 
+- Speed up PDB parsing by reusing the column slices for each record type across input lines.
+
 - Fix: parse the PDB v3.3 atomic charge notation (columns 79-80, e.g. `2+`, `1-`) as integer charges instead of floats, and write it back in spec-compliant notation. Also restores consistent integer dtypes between the PDB and MMTF readers on Windows. Addresses issue [#151](https://github.com/BioPandas/biopandas/issues/151). PR [#160](https://github.com/BioPandas/biopandas/pull/160)
 
 - Fix: `amino3to1()` now returns `D` for `ASH`, `E` for `GLH` and `U` for `SEC`. It returned `A`, `?` and `?`. Addresses issue [#177](https://github.com/BioPandas/biopandas/issues/177).
