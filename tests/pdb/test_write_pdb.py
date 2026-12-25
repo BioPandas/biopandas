@@ -253,3 +253,17 @@ def test_charge_roundtrip():
     assert ppdb2.df["ATOM"].loc[4, "charge"] == 2.0
     
     os.remove(outfile)
+
+
+@pytest.mark.parametrize("segment_id", ["", "A", "PRO", "PROA"])
+def test_segment_id_columns(segment_id, tmp_path):
+    line = (
+        "ATOM      1  N   MET A   1      26.000  13.000   4.000"
+        "  1.00 20.00      %-4s N  " % segment_id
+    )
+    ppdb = PandasPdb().read_pdb_from_list([line + "\n"])
+    outfile = str(tmp_path / "segid.pdb")
+    ppdb.to_pdb(path=outfile, records=["ATOM"])
+    with open(outfile, "r") as f:
+        assert f.read().splitlines() == [line]
+    assert ppdb.to_pdb_stream(records=["ATOM"]).read().splitlines() == [line]

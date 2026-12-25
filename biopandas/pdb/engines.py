@@ -193,13 +193,13 @@ pdb_atomdict = [
         "id": "blank_4",
         "line": [66, 72],
         "type": str,
-        "strf": lambda x: "%-7s" % x,
+        "strf": lambda x: "%-6s" % x,
     },
     {
         "id": "segment_id",
         "line": [72, 76],
         "type": str,
-        "strf": lambda x: "%-3s" % x,
+        "strf": lambda x: "%-4s" % x,
     },
     {
         "id": "element_symbol",
