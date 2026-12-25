@@ -824,9 +824,9 @@ class PandasPdb(object):
                 # fix issue where coordinates with four or more digits would
                 # cause issues because the columns become too wide
                 if c in {"x_coord", "y_coord", "z_coord"}:
-                    for idx in range(dfs[r][c].values.shape[0]):
-                        if len(dfs[r][c].values[idx]) > 8:
-                            dfs[r][c].values[idx] = str(dfs[r][c].values[idx]).strip()
+                    dfs[r][c] = dfs[r][c].apply(
+                        lambda x: x.strip() if len(x) > 8 else x
+                    )
                 if c in {"line_idx", "OUT", "model_id"}:
                     pass
                 elif r in {"ATOM", "HETATM", "ANISOU"} and c not in {
@@ -1057,9 +1057,9 @@ class PandasPdb(object):
                 # fix issue where coordinates with four or more digits would
                 # cause issues because the columns become too wide
                 if c in {"x_coord", "y_coord", "z_coord"}:
-                    for idx in range(dfs[r][c].values.shape[0]):
-                        if len(dfs[r][c].values[idx]) > 8:
-                            dfs[r][c].values[idx] = str(dfs[r][c].values[idx]).strip()
+                    dfs[r][c] = dfs[r][c].apply(
+                        lambda x: x.strip() if len(x) > 8 else x
+                    )
 
                 if c not in {"line_idx", "OUT"}:
                     dfs[r]["OUT"] = dfs[r]["OUT"] + dfs[r][c]
