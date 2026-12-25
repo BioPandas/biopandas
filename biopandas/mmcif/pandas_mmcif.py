@@ -408,6 +408,7 @@ class PandasMmcif:
         HID/HIE/HIP (different protonation states of HIS) = H
         HYP (hydroxyproline) => P
         MSE (selenomethionine) => M
+        SEC (selenocysteine) => U
 
         Parameters
         ----------

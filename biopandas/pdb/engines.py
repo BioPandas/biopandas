@@ -32,12 +32,13 @@ def _format_charge(val):
 
 
 amino3to1dict = {
-    "ASH": "A",
+    "ASH": "D",
     "ALA": "A",
     "CYX": "C",
     "CYS": "C",
     "ASP": "D",
     "GLU": "E",
+    "GLH": "E",
     "PHE": "F",
     "GLY": "G",
     "HIS": "H",
@@ -57,6 +58,7 @@ amino3to1dict = {
     "ARG": "R",
     "SER": "S",
     "THR": "T",
+    "SEC": "U",
     "SEL": "U",
     "VAL": "V",
     "TRP": "W",
