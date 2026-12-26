@@ -21,6 +21,7 @@ from pandas.testing import assert_frame_equal
 
 import tests.mmcif.data
 from biopandas.mmcif import PandasMmcif
+from biopandas.mmcif.mmcif_parser import load_cif_data
 from biopandas.pdb import PandasPdb
 from tests.testutils import assert_raises
 
@@ -292,6 +293,23 @@ def test_read_pdb_with_pathlib():
 #    ppdb.read_pdb(TESTDATA_FILENAME2)
 #    assert ppdb.pdb_text == four_eiy
 #    assert ppdb.code == "4eiy", ppdb.code
+
+
+@pytest.mark.parametrize(
+    "line, values",
+    [
+        ("ATOM O5' \"C1'\" . A", ["ATOM", "O5'", "C1'", ".", "A"]),
+        ("\"THE 5' END\" x", ["THE 5' END", "x"]),
+        ("'a dog's life' x", ["a dog's life", "x"]),
+        ("a#b '' x # comment", ["a#b", "", "x"]),
+    ],
+)
+def test_quotes_and_hash_inside_values(line, values):
+    """CIF 1.1: quotes and '#' inside a value are ordinary characters."""
+    names = "".join(f"_t.c{i}\n" for i in range(len(values)))
+    data = load_cif_data(f"data_X\nloop_\n{names}{line}\n")["data_X"]["t"]
+    expected = [None if v in (".", "") else v for v in values]
+    assert [column[0] for column in data.values()] == expected
 
 
 @pytest.mark.xfail(raises=AttributeError)
