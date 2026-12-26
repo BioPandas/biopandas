@@ -27,6 +27,8 @@ The CHANGELOG for the current development version is available at
 
 - Fix: `PandasPdb.get()` and `PandasMmcif.get()` accept the `df` argument. Every DataFrame passed as `df` raised a `ValueError`. Addresses issue [#179](https://github.com/BioPandas/biopandas/issues/179).
 
+- Fix: `PandasPdb.to_pdb_stream()` writes the `OTHERS` section. With `OTHERS` in `records` it raised a `KeyError` for record names such as `HEADER` or `TER`. Addresses issue [#141](https://github.com/BioPandas/biopandas/issues/141).
+
 - Fix: `PandasMol2.read_mol2()` and `read_mol2_from_list()` no longer fail with an `UnboundLocalError` when the ATOM section is the last section of the input, with no blank line or other `@<TRIPOS>` record after it (e.g. a molecule without bonds). The ATOM section now runs to the end of the input in that case.
 
 ### 0.5.2 (24/08/2026)
