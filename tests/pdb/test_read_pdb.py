@@ -363,3 +363,21 @@ def test_get_with_df():
     ppdb = PandasPdb().read_pdb(TESTDATA_FILENAME)
     got = ppdb.get("c-alpha", df=ppdb.df["ATOM"])
     pd.testing.assert_frame_equal(got, ppdb.get("c-alpha", records=("ATOM",)))
+
+
+def test_blank_fields_keep_other_values():
+    """Only the blank or unreadable fields of a column become NaN."""
+    ppdb = PandasPdb().read_pdb(TESTDATA_FILENAME)
+    expected = ppdb.df["ATOM"]
+    lines = ppdb.pdb_text.splitlines(True)
+    first = expected["line_idx"].iloc[0]
+    lines[first] = lines[first][:60] + " " * 6 + lines[first][66:]
+    lines[first + 1] = lines[first + 1][:6] + "*****" + lines[first + 1][11:]
+
+    atoms = PandasPdb().read_pdb_from_list(lines).df["ATOM"]
+
+    assert atoms["b_factor"].isna().tolist() == [True] + [False] * (len(atoms) - 1)
+    assert (atoms["b_factor"][1:] == expected["b_factor"][1:]).all()
+    assert atoms["atom_number"].isna().sum() == 1
+    assert pd.isna(atoms["atom_number"][1])
+    assert (atoms["atom_number"][2:] == expected["atom_number"][2:]).all()
