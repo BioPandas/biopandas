@@ -11,6 +11,8 @@ The CHANGELOG for the current development version is available at
 
 - Fix: `PandasPdb.to_pdb()` and `to_pdb_stream()` now write `segment_id` to columns 73-76. It started in column 74, and a 4-character segment ID shifted the element column. Addresses issue [#176](https://github.com/BioPandas/biopandas/issues/176).
 
+- Fix: `PandasPdb.add_remark()` inserts a remark with a code equal to or above all existing codes after the last `REMARK` record. It was placed after the last non-coordinate record, usually behind `END`.
+
 - Add `PandasPdb.to_fasta()` to export observed ATOM protein sequences by chain from an explicitly selected model, with configurable wrapping and optional file output.
 
 - Fix: parse the PDB v3.3 atomic charge notation (columns 79-80, e.g. `2+`, `1-`) as integer charges instead of floats, and write it back in spec-compliant notation. Also restores consistent integer dtypes between the PDB and MMTF readers on Windows. Addresses issue [#151](https://github.com/BioPandas/biopandas/issues/151). PR [#160](https://github.com/BioPandas/biopandas/pull/160)
