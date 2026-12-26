@@ -12,6 +12,8 @@ if sys.version_info >= (3, 9):
 else:
     import importlib_resources as pkg_resources
 
+import pytest
+
 import tests.pdb.data
 from biopandas.pdb import PandasPdb
 
@@ -48,3 +50,18 @@ def test_impute_default():
     assert new["ATOM"]["element_symbol"][10] == "C"
     assert new["HETATM"]["element_symbol"][1] == "N"
     assert new["HETATM"]["element_symbol"][10] == "O"
+
+
+@pytest.mark.parametrize("inplace", [False, True])
+def test_impute_empty_section(inplace):
+    path = str(TEST_DATA.joinpath("AF-Q5VSL9-F1-model_v4.pdb"))
+    model = PandasPdb().read_pdb(path)
+    expected = model.df["ATOM"]["element_symbol"].tolist()
+    model.df["ATOM"]["element_symbol"] = ""
+    assert model.df["HETATM"].empty
+
+    new = model.impute_element(inplace=inplace)
+
+    new_df = model.df if inplace else new
+    assert new_df["ATOM"]["element_symbol"].tolist() == expected
+    assert new_df["HETATM"].empty

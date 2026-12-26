@@ -7,17 +7,27 @@ The CHANGELOG for the current development version is available at
 
 - Fix: `PandasMmtf.to_pdb()` no longer fails with a `KeyError`. The columns are now written in the order of the PDB format, and structures with multiple models are written with `MODEL` and `ENDMDL` records.
 
+- Speed up `PandasPdb.to_pdb()` and `PandasPdb.to_pdb_stream()`, in particular with pandas 3.
+
 - Add `PandasMol2.parse_bonds()` to parse the Mol2 BOND section into a DataFrame (`bond_id`, `origin_atom_id`, `target_atom_id`, `bond_type`, `status_bits`), also stored in the new `PandasMol2.df_bonds` attribute. Bonds are parsed on request only, so `read_mol2` is unchanged. Addresses issue [#54](https://github.com/BioPandas/biopandas/issues/54).
+
+- Fix: `PandasPdb.to_pdb()` and `to_pdb_stream()` now write `segment_id` to columns 73-76. It started in column 74, and a 4-character segment ID shifted the element column. Addresses issue [#176](https://github.com/BioPandas/biopandas/issues/176).
 
 - Add `PandasPdb.to_fasta()` to export observed ATOM protein sequences by chain from an explicitly selected model, with configurable wrapping and optional file output.
 
 - Fix: parse the PDB v3.3 atomic charge notation (columns 79-80, e.g. `2+`, `1-`) as integer charges instead of floats, and write it back in spec-compliant notation. Also restores consistent integer dtypes between the PDB and MMTF readers on Windows. Addresses issue [#151](https://github.com/BioPandas/biopandas/issues/151). PR [#160](https://github.com/BioPandas/biopandas/pull/160)
 
+- Fix: `amino3to1()` now returns `D` for `ASH`, `E` for `GLH` and `U` for `SEC`. It returned `A`, `?` and `?`. Addresses issue [#177](https://github.com/BioPandas/biopandas/issues/177).
+
 - Fix: `PandasMol2.rmsd()` now normalizes by the number of atoms it actually compared. With the default `heavy_only=True`, the sum of squared deviations over the hydrogen-filtered atoms was divided by the total atom count including the discarded hydrogens, silently understating the result by a factor of `sqrt(n_total / n_heavy)`. Addresses issue [#163](https://github.com/BioPandas/biopandas/issues/163).
 
 - Fix: `PandasPdb.to_pdb()` no longer fails with a `TypeError` on structures with `ANISOU` records after `label_models()`. The `model_id` column is now skipped silently, like in `to_pdb_stream()`, and other unexpected `ANISOU` columns are skipped with a warning, as for `ATOM` and `HETATM`. Addresses issue [#124](https://github.com/BioPandas/biopandas/issues/124).
 
+- Fix: `PandasPdb.impute_element()` no longer raises a `ValueError` when a record section is empty, for example a file without `HETATM` records. Addresses issue [#178](https://github.com/BioPandas/biopandas/issues/178).
+
 - Fix: `line_idx` is now `int64` in empty record DataFrames (e.g. `ANISOU` for a file without anisotropic records) instead of `object`, matching non-empty frames. Addresses issue [#64](https://github.com/BioPandas/biopandas/issues/64).
+
+- Fix: `PandasPdb.get()` and `PandasMmcif.get()` accept the `df` argument. Every DataFrame passed as `df` raised a `ValueError`. Addresses issue [#179](https://github.com/BioPandas/biopandas/issues/179).
 
 - Fix: `PandasMol2.read_mol2()` and `read_mol2_from_list()` no longer fail with an `UnboundLocalError` when the ATOM section is the last section of the input, with no blank line or other `@<TRIPOS>` record after it (e.g. a molecule without bonds). The ATOM section now runs to the end of the input in that case.
 

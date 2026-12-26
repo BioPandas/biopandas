@@ -211,6 +211,26 @@ def test_to_pdb_stream():
     assert stream.read() == source_pdb
 
 
+def test_wide_coordinates():
+    """Test that coordinates with four digits do not shift other columns."""
+    ppdb = PandasPdb().read_pdb(TESTDATA_FILENAME)
+    ppdb.df["ATOM"].loc[0, ["x_coord", "y_coord"]] = [1234.567, -1234.567]
+    ppdb.df["HETATM"].loc[0, "z_coord"] = 1000.0
+    ppdb.to_pdb(path=OUTFILE, records=["ATOM", "HETATM"])
+    with open(OUTFILE, "r") as f:
+        written = f.read()
+    os.remove(OUTFILE)
+    assert written == ppdb.to_pdb_stream().read()
+
+    lines = written.split("\n")
+    atom = next(line for line in lines if line.startswith("ATOM"))
+    # the 9 characters of the negative number leave no room for a separator
+    assert atom[30:47] == "1234.567-1234.567"
+    hetatm = next(line for line in lines if line.startswith("HETATM"))
+    assert hetatm[46:54] == "1000.000"
+    assert len(hetatm) == 80
+
+
 def test_charge_roundtrip():
     """Test writing and reading back charge notation."""
     import sys
@@ -253,3 +273,17 @@ def test_charge_roundtrip():
     assert ppdb2.df["ATOM"].loc[4, "charge"] == 2.0
     
     os.remove(outfile)
+
+
+@pytest.mark.parametrize("segment_id", ["", "A", "PRO", "PROA"])
+def test_segment_id_columns(segment_id, tmp_path):
+    line = (
+        "ATOM      1  N   MET A   1      26.000  13.000   4.000"
+        "  1.00 20.00      %-4s N  " % segment_id
+    )
+    ppdb = PandasPdb().read_pdb_from_list([line + "\n"])
+    outfile = str(tmp_path / "segid.pdb")
+    ppdb.to_pdb(path=outfile, records=["ATOM"])
+    with open(outfile, "r") as f:
+        assert f.read().splitlines() == [line]
+    assert ppdb.to_pdb_stream(records=["ATOM"]).read().splitlines() == [line]

@@ -32,12 +32,13 @@ def _format_charge(val):
 
 
 amino3to1dict = {
-    "ASH": "A",
+    "ASH": "D",
     "ALA": "A",
     "CYX": "C",
     "CYS": "C",
     "ASP": "D",
     "GLU": "E",
+    "GLH": "E",
     "PHE": "F",
     "GLY": "G",
     "HIS": "H",
@@ -57,6 +58,7 @@ amino3to1dict = {
     "ARG": "R",
     "SER": "S",
     "THR": "T",
+    "SEC": "U",
     "SEL": "U",
     "VAL": "V",
     "TRP": "W",
@@ -191,13 +193,13 @@ pdb_atomdict = [
         "id": "blank_4",
         "line": [66, 72],
         "type": str,
-        "strf": lambda x: "%-7s" % x,
+        "strf": lambda x: "%-6s" % x,
     },
     {
         "id": "segment_id",
         "line": [72, 76],
         "type": str,
-        "strf": lambda x: "%-3s" % x,
+        "strf": lambda x: "%-4s" % x,
     },
     {
         "id": "element_symbol",

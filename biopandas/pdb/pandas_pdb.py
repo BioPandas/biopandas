@@ -227,7 +227,7 @@ class PandasPdb(object):
             self._get_dict = self._init_get_dict()
         if s not in self._get_dict.keys():
             raise AttributeError(f"s must be in {self._get_dict.keys()}")
-        if not df:
+        if df is None:
             df = pd.concat(objs=[self.df[i] for i in records])
         return self._get_dict[s](df, invert=invert)
 
@@ -257,6 +257,8 @@ class PandasPdb(object):
                 t[d] = self.df[d].copy()
 
         for sec in records:
+            if t[sec].empty:
+                continue
             t[sec]["element_symbol"] = t[sec][["atom_name", "element_symbol"]].apply(
                 lambda x: x.iloc[0][1] if len(x.iloc[1]) == 3 else x.iloc[0][0], axis=1
             )
@@ -587,6 +589,7 @@ class PandasPdb(object):
         HID/HIE/HIP (different protonation states of HIS) = H
         HYP (hydroxyproline) => P
         MSE (selenomethionine) => M
+        SEC (selenocysteine) => U
 
         Parameters
         ----------
@@ -821,9 +824,9 @@ class PandasPdb(object):
                 # fix issue where coordinates with four or more digits would
                 # cause issues because the columns become too wide
                 if c in {"x_coord", "y_coord", "z_coord"}:
-                    for idx in range(dfs[r][c].values.shape[0]):
-                        if len(dfs[r][c].values[idx]) > 8:
-                            dfs[r][c].values[idx] = str(dfs[r][c].values[idx]).strip()
+                    dfs[r][c] = dfs[r][c].apply(
+                        lambda x: x.strip() if len(x) > 8 else x
+                    )
                 if c in {"line_idx", "OUT", "model_id"}:
                     pass
                 elif r in {"ATOM", "HETATM", "ANISOU"} and c not in {
@@ -1054,9 +1057,9 @@ class PandasPdb(object):
                 # fix issue where coordinates with four or more digits would
                 # cause issues because the columns become too wide
                 if c in {"x_coord", "y_coord", "z_coord"}:
-                    for idx in range(dfs[r][c].values.shape[0]):
-                        if len(dfs[r][c].values[idx]) > 8:
-                            dfs[r][c].values[idx] = str(dfs[r][c].values[idx]).strip()
+                    dfs[r][c] = dfs[r][c].apply(
+                        lambda x: x.strip() if len(x) > 8 else x
+                    )
 
                 if c not in {"line_idx", "OUT"}:
                     dfs[r]["OUT"] = dfs[r]["OUT"] + dfs[r][c]

@@ -368,3 +368,9 @@ def test_mmcif_pdb_conversion():
         pdb.df["HETATM"].drop(columns=["line_idx"]),
         mmcif_pdb.df["HETATM"].drop(columns=["line_idx"]).reset_index(drop=True),
     )
+
+
+def test_get_with_df():
+    pmmcif = PandasMmcif().read_mmcif(TESTDATA_FILENAME)
+    got = pmmcif.get("c-alpha", df=pmmcif.df["ATOM"])
+    pd.testing.assert_frame_equal(got, pmmcif.get("c-alpha", records=("ATOM",)))

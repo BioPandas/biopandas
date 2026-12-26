@@ -334,7 +334,7 @@ class PandasMmcif:
             self._get_dict = self._init_get_dict()
         if s not in self._get_dict.keys():
             raise AttributeError(f"s must be in {self._get_dict.keys()}")
-        if not df:
+        if df is None:
             df = pd.concat(objs=[self.df[i] for i in records])
         return self._get_dict[s](df, invert=invert)
 
@@ -408,6 +408,7 @@ class PandasMmcif:
         HID/HIE/HIP (different protonation states of HIS) = H
         HYP (hydroxyproline) => P
         MSE (selenomethionine) => M
+        SEC (selenocysteine) => U
 
         Parameters
         ----------

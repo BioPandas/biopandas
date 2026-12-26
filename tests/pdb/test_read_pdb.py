@@ -357,3 +357,9 @@ def test_charge_parsing():
     # ANISOU charges
     assert anisou_df.loc[0, "charge"] == -1.0
     assert anisou_df.loc[1, "charge"] == 1.0
+
+
+def test_get_with_df():
+    ppdb = PandasPdb().read_pdb(TESTDATA_FILENAME)
+    got = ppdb.get("c-alpha", df=ppdb.df["ATOM"])
+    pd.testing.assert_frame_equal(got, ppdb.get("c-alpha", records=("ATOM",)))
