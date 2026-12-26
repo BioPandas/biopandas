@@ -17,6 +17,7 @@ from mmtf import MMTFDecoder, MMTFEncoder, fetch, parse, parse_gzip
 from biopandas.constants import protein_letters_3to1_extended
 
 from ..pdb.engines import amino3to1dict, pdb_df_columns, pdb_records
+from ..pdb.pandas_pdb import PandasPdb
 
 pd_version = LooseVersion(pd.__version__)
 
@@ -344,6 +345,12 @@ class PandasMmtf(object):
         append_newline : bool, default: True
             Appends a new line at the end of the PDB file if True
 
+        Notes
+        -----
+        If there are several models, the atoms of each model are numbered
+        from 1. A ValueError is raised if a value is too wide for its
+        column in the PDB format.
+
         """
         if gz:
             openf = gzip.open
@@ -356,6 +363,13 @@ class PandasMmtf(object):
 
         dfs = {r: self.df[r].copy() for r in records if not self.df[r].empty}
 
+        if dfs and all("line_idx" in dfs[r].columns for r in dfs):
+            # the DataFrames are from PandasPdb, MMTF has no line numbers
+            ppdb = PandasPdb()
+            ppdb._df = dfs
+            ppdb.to_pdb(path, gz=gz, append_newline=append_newline)
+            return
+
         for r in dfs:
             for c in dfs[r].columns:
                 if c not in pdb_df_columns and c != "model_id":
@@ -367,23 +381,12 @@ class PandasMmtf(object):
             # element symbols are upper case in PDB files, but not in MMTF
             dfs[r]["element_symbol"] = dfs[r]["element_symbol"].str.upper()
 
-            # the order of the columns differs from the order in a PDB line
-            out = pd.Series("", index=dfs[r].index)
+            # MMTF has no blank columns and no segment identifier
             for col in pdb_records[r]:
-                if col["id"] in dfs[r].columns:
-                    values = dfs[r][col["id"]]
-                else:
-                    # MMTF has no blank columns and no segment identifier
-                    values = pd.Series("", index=dfs[r].index)
-                values = values.apply(col["strf"])
-                # fix issue where coordinates with four or more digits would
-                # cause issues because the columns become too wide
-                if col["id"] in {"x_coord", "y_coord", "z_coord"}:
-                    values = values.apply(
-                        lambda x: x.strip() if len(x) > 8 else x
-                    )
-                out = out + values
-            dfs[r]["OUT"] = out
+                c = col["id"]
+                if c.startswith("blank") or c == "segment_id":
+                    if c not in dfs[r].columns:
+                        dfs[r][c] = ""
 
         if pd_version < LooseVersion("0.17.0"):
             warn(
@@ -401,22 +404,28 @@ class PandasMmtf(object):
         else:
             df = pd.concat(dfs, sort=False)
 
-        df = df.sort_values(by="atom_number", kind="stable")
+        # all lines are created before the file is opened, so that an error
+        # does not leave an empty file behind
+        if "model_id" in df.columns and df["model_id"].nunique() > 1:
+            if df["model_id"].isna().any():
+                raise ValueError(
+                    "%d atoms have no model_id, but there are several models."
+                    % df["model_id"].isna().sum()
+                )
+            s = []
+            for model_id, model in df.groupby("model_id"):
+                model = _sort_atoms(model)
+                # the atom numbers of MMTF files continue across the models
+                model["atom_number"] = range(1, len(model) + 1)
+                model_id = _fit("model_id", "%4d" % model_id, 4)
+                s.append("MODEL     %s" % model_id)
+                s.extend(_to_pdb_lines(model))
+                s.append("ENDMDL")
+        else:
+            s = _to_pdb_lines(_sort_atoms(df))
+        to_write = "\n".join(line.ljust(80) for line in s)
 
         with openf(path, w_mode) as f:
-
-            if df["model_id"].nunique() > 1:
-                s = []
-                for model_id, model in df.groupby("model_id"):
-                    s.append("MODEL     %4d" % model_id)
-                    s.extend(model["OUT"])
-                    s.append("ENDMDL")
-            else:
-                s = df["OUT"].tolist()
-            for idx in range(len(s)):
-                if len(s[idx]) < 80:
-                    s[idx] = f"{s[idx]}{' ' * (80 - len(s[idx]))}"
-            to_write = "\n".join(s)
             f.write(to_write)
             if append_newline:
                 f.write("\n")
@@ -510,6 +519,48 @@ class PandasMmtf(object):
                 ]
             ]
         return biopandas_structure
+
+
+def _sort_atoms(df: pd.DataFrame) -> pd.DataFrame:
+    """Sort the ATOM and HETATM rows of a model by their atom number.
+
+    If atom numbers occur more than once, for example after adding a copy of
+    a chain, the chains are kept together.
+    """
+    if df["atom_number"].is_unique:
+        return df.sort_values(by="atom_number")
+    chains = pd.Series(pd.factorize(df["chain_id"])[0], index=df.index)
+    return (
+        df.assign(_chain=chains.values)
+        .sort_values(by=["_chain", "atom_number"], kind="stable")
+        .drop(columns="_chain")
+    )
+
+
+def _fit(name: str, value: str, width: int) -> str:
+    """Return the formatted value if it fits into its PDB column."""
+    if len(value) > width:
+        # the sign column is only needed for negative numbers
+        value = value.strip()
+    if len(value) > width:
+        raise ValueError(
+            "The %s %r does not fit into the PDB format (maximum width: %d)."
+            % (name, value, width)
+        )
+    return value
+
+
+def _to_pdb_lines(df: pd.DataFrame) -> List[str]:
+    """Format ATOM and HETATM rows as lines of a PDB file."""
+    # the order of the columns differs from the order in a PDB line
+    fields = [
+        [
+            _fit(col["id"], col["strf"](x), col["line"][1] - col["line"][0])
+            for x in df[col["id"]]
+        ]
+        for col in pdb_records["ATOM"]
+    ]
+    return ["".join(line) for line in zip(*fields)]
 
 
 def fetch_mmtf(pdb_code: str) -> pd.DataFrame:
