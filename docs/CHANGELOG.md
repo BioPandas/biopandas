@@ -7,6 +7,8 @@ The CHANGELOG for the current development version is available at
 
 - Speed up `PandasPdb.to_pdb()` and `PandasPdb.to_pdb_stream()`, in particular with pandas 3.
 
+- Fix: the mmCIF parser treats a quote or `#` inside an unquoted value as part of the value, following the CIF 1.1 syntax. An atom name such as `O5'` without surrounding quotes shifted the values of the following columns. A quoted value may now contain the other quote character, and an empty quoted value is no longer dropped.
+
 - Add `PandasMol2.parse_bonds()` to parse the Mol2 BOND section into a DataFrame (`bond_id`, `origin_atom_id`, `target_atom_id`, `bond_type`, `status_bits`), also stored in the new `PandasMol2.df_bonds` attribute. Bonds are parsed on request only, so `read_mol2` is unchanged. Addresses issue [#54](https://github.com/BioPandas/biopandas/issues/54).
 
 - Fix: `PandasPdb.to_pdb()` and `to_pdb_stream()` now write `segment_id` to columns 73-76. It started in column 74, and a 4-character segment ID shifted the element column. Addresses issue [#176](https://github.com/BioPandas/biopandas/issues/176).

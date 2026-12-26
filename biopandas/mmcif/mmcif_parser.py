@@ -64,29 +64,31 @@ class LoopMMCIF:
 
 def special_split(content):
     output = [["", False]]
-    quote = False
+    quote = None
     length = len(content)
     for c in range(length):
         is_ws = content[c] in [" ", "\t"]
-        if content[c] in ["'", '"'] and (
-            (
-                c == 0
-                or content[c - 1] == " "
-                or content[c - 1] == "\t"
-                or c == length - 1
-                or content[c + 1] == " "
-                or content[c + 1] == "\t"
-            )
+        # A quote delimits a value only at the start of a token, and only the
+        # same quote followed by whitespace or the end of the line closes it.
+        if (
+            content[c] in ["'", '"']
+            and quote is None
+            and output[-1] == ["", False]
         ):
-            quote = not quote
-        elif not quote and is_ws and output[-1][0] != "":
-            output.append(["", False])
-        elif not quote and content[c] == "#":
+            quote = content[c]
+            output[-1][1] = True
+        elif content[c] == quote and (
+            c == length - 1 or content[c + 1] in [" ", "\t"]
+        ):
+            quote = None
+        elif quote is None and is_ws:
+            if output[-1] != ["", False]:
+                output.append(["", False])
+        elif quote is None and content[c] == "#" and output[-1] == ["", False]:
             break
-        elif not is_ws or quote:
+        else:
             output[-1][0] += content[c]
-            output[-1][1] = quote
-    if output[-1][0] == "":
+    if output[-1] == ["", False]:
         output.pop()
     return output
 
