@@ -178,6 +178,28 @@ def test_introduce_remark():
     assert len(ppdb.df["ATOM"]) == n_atoms
 
 
+def test_add_remark_after_last_remark(tmp_path):
+    """A remark with the highest code goes after the last REMARK, not at EOF."""
+    atom = (
+        "ATOM      1  CA  ALA A   1       1.000   2.000   3.000"
+        "  1.00 10.00           C  \n"
+    )
+    lines = ["HEADER    TEST\n", "REMARK   2 RESOLUTION.\n", atom, "END\n"]
+    ppdb = PandasPdb().read_pdb_from_list(lines)
+    ppdb.add_remark(3, "FIRST")
+    ppdb.add_remark(950, "SECOND")
+    ppdb.to_pdb(tmp_path / "remarks.pdb")
+    written = (tmp_path / "remarks.pdb").read_text().splitlines()
+    assert [line.rstrip() for line in written] == [
+        "HEADER    TEST",
+        "REMARK   2 RESOLUTION.",
+        "REMARK   3 FIRST",
+        "REMARK 950 SECOND",
+        atom.rstrip(),
+        "END",
+    ]
+
+
 @pytest.mark.skipif(
     sys.platform == "win32",
     reason="Windows CI cert store triggers ssl.SSLError: [ASN1: NOT_ENOUGH_DATA]",

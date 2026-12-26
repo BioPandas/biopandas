@@ -308,8 +308,8 @@ class PandasPdb(object):
                 insertion_idx = remark_codes.index[insertion_pos]
                 insertion_line_idx = df_others.loc[insertion_idx]["line_idx"]
             else:  # Last remark
-                insertion_idx = len(remark_codes)
-                insertion_line_idx = df_others["line_idx"].iloc[-1] + 1
+                insertion_idx = remarks.index[-1] + 1
+                insertion_line_idx = df_others.loc[remarks.index[-1]]["line_idx"] + 1
         else:  # First remark
             insertion_idx = 0
             insertion_line_idx = min(
