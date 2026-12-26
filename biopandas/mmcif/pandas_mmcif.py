@@ -591,7 +591,7 @@ class PandasMmcif:
 
         """
         self.pdb_text = "".join(mmcif_lines)
-        self._df = self._construct_df(mmcif_lines)
+        self._df = self._construct_df(self.pdb_text)
         # self.header, self.code = self._parse_header_code()
         self.code = self.data["entry"]["id"][0].lower()
         return self

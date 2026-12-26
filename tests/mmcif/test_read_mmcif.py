@@ -274,6 +274,15 @@ def test_read_pdb_from_list():
         assert ppdb.mmcif_path == ""
 
 
+def test_read_mmcif_from_list_of_lines():
+    """A list of lines gives the same DataFrames as reading the file."""
+    expected = PandasMmcif().read_mmcif(TESTDATA_FILENAME)
+    got = PandasMmcif().read_mmcif_from_list(three_eiy.splitlines(True))
+    assert got.pdb_text == three_eiy
+    assert_frame_equal(got.df["ATOM"], expected.df["ATOM"])
+    assert_frame_equal(got.df["HETATM"], expected.df["HETATM"])
+
+
 def test_read_pdb_with_pathlib():
     """Test public read_pdb with pathlib.Path object as input"""
     ppdb = PandasMmcif()
