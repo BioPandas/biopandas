@@ -5,6 +5,8 @@ The CHANGELOG for the current development version is available at
 
 ### Unreleased
 
+- Fix: `PandasMmtf.to_pdb()` no longer fails with a `KeyError`. The columns are now written in the order of the PDB format, and structures with multiple models are written with `MODEL` and `ENDMDL` records. Values that are too wide for their column in the PDB format raise a `ValueError`.
+
 - Speed up `PandasPdb.to_pdb()` and `PandasPdb.to_pdb_stream()`, in particular with pandas 3.
 
 - Add `PandasMol2.parse_bonds()` to parse the Mol2 BOND section into a DataFrame (`bond_id`, `origin_atom_id`, `target_atom_id`, `bond_type`, `status_bits`), also stored in the new `PandasMol2.df_bonds` attribute. Bonds are parsed on request only, so `read_mol2` is unchanged. Addresses issue [#54](https://github.com/BioPandas/biopandas/issues/54).
