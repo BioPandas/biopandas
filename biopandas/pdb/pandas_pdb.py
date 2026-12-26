@@ -564,8 +564,11 @@ class PandasPdb(object):
                     else:
                         df[c["id"]] = df[c["id"]].apply(c["type"])
                 except ValueError:
-                    # expect ValueError if float/int columns are empty strings
-                    df[c["id"]] = pd.Series(np.nan, index=df.index)
+                    # expect ValueError if some float/int fields are empty
+                    # strings; only those fields become NaN
+                    df[c["id"]] = df[c["id"]].apply(
+                        PandasPdb._parse_or_nan, args=(c["type"],)
+                    )
             df["line_idx"] = df["line_idx"].astype(np.int64)
 
             dfs[r[0]] = df
@@ -578,6 +581,33 @@ class PandasPdb(object):
             )
 
         return dfs
+
+    @staticmethod
+    def _parse_or_nan(field, parse):
+        """Parse a numeric PDB field, or return NaN if that is not possible"""
+        try:
+            return parse(field)
+        except ValueError:
+            return np.nan
+
+    @staticmethod
+    def _format_column(values, col):
+        """Format a column for a PDB file, with blanks for missing values"""
+        strf = col["strf"]
+        if not values.isna().any():
+            return values.apply(strf)
+
+        blank = " " * (col["line"][1] - col["line"][0])
+
+        def format_value(x):
+            if pd.isna(x):
+                return blank
+            # Missing values turn an integer column into floats
+            if col["type"] is int and isinstance(x, float):
+                x = int(x)
+            return strf(x)
+
+        return values.apply(format_value)
 
     def amino3to1(self, record="ATOM", residue_col="residue_name", fillna="?"):
         """Creates 1-letter amino acid codes from DataFrame
@@ -817,7 +847,7 @@ class PandasPdb(object):
 
         for r in dfs:
             for col in pdb_records[r]:
-                dfs[r][col["id"]] = dfs[r][col["id"]].apply(col["strf"])
+                dfs[r][col["id"]] = self._format_column(dfs[r][col["id"]], col)
                 dfs[r]["OUT"] = pd.Series("", index=dfs[r].index)
 
             for c in dfs[r].columns:
@@ -1050,7 +1080,7 @@ class PandasPdb(object):
 
         for r in dfs:
             for col in pdb_records[r]:
-                dfs[r][col["id"]] = dfs[r][col["id"]].apply(col["strf"])
+                dfs[r][col["id"]] = self._format_column(dfs[r][col["id"]], col)
                 dfs[r]["OUT"] = pd.Series("", index=dfs[r].index)
 
             for c in dfs[r].columns:

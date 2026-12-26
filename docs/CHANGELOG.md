@@ -21,6 +21,8 @@ The CHANGELOG for the current development version is available at
 
 - Fix: `PandasPdb.to_pdb()` no longer fails with a `TypeError` on structures with `ANISOU` records after `label_models()`. The `model_id` column is now skipped silently, like in `to_pdb_stream()`, and other unexpected `ANISOU` columns are skipped with a warning, as for `ATOM` and `HETATM`. Addresses issue [#124](https://github.com/BioPandas/biopandas/issues/124).
 
+- Fix: a blank or unreadable numeric field in a PDB file, for example a missing `b_factor`, no longer turns the whole column into `NaN`. `PandasPdb.to_pdb()` and `to_pdb_stream()` write missing numbers as blanks instead of `nan`, and `to_pdb()` no longer raises a `ValueError` for a missing `b_factor`.
+
 - Fix: `PandasPdb.impute_element()` no longer raises a `ValueError` when a record section is empty, for example a file without `HETATM` records. Addresses issue [#178](https://github.com/BioPandas/biopandas/issues/178).
 
 - Fix: `line_idx` is now `int64` in empty record DataFrames (e.g. `ANISOU` for a file without anisotropic records) instead of `object`, matching non-empty frames. Addresses issue [#64](https://github.com/BioPandas/biopandas/issues/64).
