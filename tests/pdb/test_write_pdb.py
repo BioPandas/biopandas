@@ -211,6 +211,18 @@ def test_to_pdb_stream():
     assert stream.read() == source_pdb
 
 
+@pytest.mark.parametrize(
+    "records", [("ATOM", "OTHERS"), ("ATOM", "HETATM", "OTHERS")]
+)
+def test_to_pdb_stream_with_others(records, tmp_path):
+    """The stream holds the same text as the file for the same records."""
+    ppdb = PandasPdb().read_pdb(TESTDATA_FILENAME)
+    ppdb.to_pdb(tmp_path / "out.pdb", records=records)
+    assert ppdb.to_pdb_stream(records=records).read() == (
+        tmp_path / "out.pdb"
+    ).read_text()
+
+
 def test_wide_coordinates():
     """Test that coordinates with four digits do not shift other columns."""
     ppdb = PandasPdb().read_pdb(TESTDATA_FILENAME)

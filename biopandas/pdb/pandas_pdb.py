@@ -1040,13 +1040,18 @@ class PandasPdb(object):
         io.StringIO : Filestream of PDB file.
         """
 
-        df = self.df.copy()
-        df = pd.concat([df[a] for a in records])
-        if "model_id" in df.columns:
-            df = df.drop(columns=["model_id"])
-        df["residue_number"] = pd.to_numeric(df.residue_number, errors="coerce")
-        records = [r.strip() for r in list(set(df.record_name))]
-        dfs = {r: df.loc[df.record_name == r] for r in records}
+        # Format each section on its own. Concatenating them first would turn
+        # integer columns into floats and mix the OTHERS record names.
+        dfs = {
+            r: self.df[r].drop(columns="model_id", errors="ignore")
+            for r in records
+            if not self.df[r].empty
+        }
+        for r in dfs:
+            if "residue_number" in dfs[r]:
+                dfs[r]["residue_number"] = pd.to_numeric(
+                    dfs[r]["residue_number"], errors="coerce"
+                )
 
         for r in dfs:
             for col in pdb_records[r]:
