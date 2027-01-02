@@ -13,7 +13,7 @@ from biopandas.mol2 import PandasMol2
 pmol = PandasMol2().read_mol2('./data/1b5e_1.mol2')
 ```
 
-[File link: [1b5e_1.mol2](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/1b5e_1.mol2)]
+[File link: [1b5e_1.mol2](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/mol2/data/1b5e_1.mol2)]
 
 The `read_mol2` method can also load structures from `.mol2.gz` files, but if you have a multi-mol2 file, keep in mind that it will only fetch the first molecule in this file. In the section "[Parsing Multi-MOL2 files](#parsing-multi-mol2-files)," we will see how we can parse files that contain multiple structures.
 
@@ -22,7 +22,7 @@ The `read_mol2` method can also load structures from `.mol2.gz` files, but if yo
 pmol = PandasMol2().read_mol2('./data/40_mol2_files.mol2.gz')
 ```
 
-[File link: [40_mol2_files.mol2.gz](https://github.com/rasbt/biopandas/blob/master/docs/sources/tutorials/data/40_mol2_files.mol2.gz?raw=true)]
+[File link: [40_mol2_files.mol2.gz](https://github.com/BioPandas/biopandas/blob/main/tests/mol2/data/40_mol2_files.mol2.gz?raw=true)]
 
 After the file was succesfully loaded, we have access to the following basic `PandasMol2` attributes:
 
@@ -361,7 +361,7 @@ pmol.df.tail(10)
 
 
 
-[File link: [1b5e_1.mol2](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/1b5e_1.mol2)]
+[File link: [1b5e_1.mol2](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/mol2/data/1b5e_1.mol2)]
 
 For example, we can select all hydrogen atoms by filtering on the atom type column:
 
@@ -814,7 +814,7 @@ from biopandas.mol2 import PandasMol2
 pmol = PandasMol2().read_mol2('./data/1b5e_1.mol2')
 ```
 
-[File link: [1b5e_1.mol2](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/1b5e_1.mol2)]
+[File link: [1b5e_1.mol2](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/mol2/data/1b5e_1.mol2)]
 
 
 ```python
@@ -905,7 +905,7 @@ print('All-atom RMSD: %.4f Angstrom' % r_all)
     All-atom RMSD: 1.5523 Angstrom
 
 
-[File links: [1b5e_1.mol2](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/1b5e_1.mol2), [1b5e_2.mol2](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/1b5e_2.mol2)]
+[File links: [1b5e_1.mol2](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/mol2/data/1b5e_1.mol2), [1b5e_2.mol2](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/mol2/data/1b5e_2.mol2)]
 
 <br>
 
@@ -1296,7 +1296,7 @@ print('First 10 lines:\n', mol2_cont[:10])
      ['@<TRIPOS>MOLECULE\n', 'ZINC38611810\n', '   65    68     0     0     0\n', 'SMALL\n', 'NO_CHARGES\n', '\n', '@<TRIPOS>ATOM\n', '      1 C1         -1.1786    2.7011   -4.0323 C.3       1 <0>        -0.1537\n', '      2 C2         -1.2950    1.2442   -3.5798 C.3       1 <0>        -0.1156\n', '      3 C3         -0.1742    0.4209   -4.2178 C.3       1 <0>        -0.1141\n']
 
 
-[File link: [40_mol2_files.mol2](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/40_mol2_files.mol2)]
+[File link: [40_mol2_files.mol2](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/mol2/data/40_mol2_files.mol2)]
 
 We can now use this generator to loop over all files in a multi-MOL2 file and create PandasMol2 DataFrames. A typical use case would be the filtering of mol2 files by certain properties:
 
@@ -1372,6 +1372,6 @@ with open('./data/selected_ids.txt', 'w') as f:
 print('Searched %d molecules. Got %d hits.' % (searched, found))
 ```
 
-[Input File link: [40_mol2_files.mol2](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/40_mol2_files.mol2)]
+[Input File link: [40_mol2_files.mol2](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/mol2/data/40_mol2_files.mol2)]
 
 [Output File link: [selected_ids.txt](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/selected_ids.txt)]

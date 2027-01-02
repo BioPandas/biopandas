@@ -7,7 +7,7 @@
 [![Build status](https://ci.appveyor.com/api/projects/status/jcp91fvbgmqws30p/branch/master?svg=true)](https://ci.appveyor.com/project/rasbt/biopandas/branch/master)
 [![Code Coverage](https://coveralls.io/repos/rasbt/biopandas/badge.svg?branch=master&service=github)](https://coveralls.io/github/rasbt/biopandas?branch=master)
 [![PyPI Version](https://img.shields.io/pypi/v/biopandas.svg)](https://pypi.python.org/pypi/biopandas/)
-[![License](https://img.shields.io/badge/license-new%20BSD-blue.svg)](https://github.com/rasbt/biopandas/blob/master/LICENSE)
+[![License](https://img.shields.io/badge/license-new%20BSD-blue.svg)](https://github.com/BioPandas/biopandas/blob/main/LICENSE.txt)
 ![Python 3](https://img.shields.io/badge/python-3-blue.svg)
 [![JOSS](http://joss.theoj.org/papers/10.21105/joss.00279/status.svg)](http://joss.theoj.org/papers/10.21105/joss.00279)
 [![Discuss](https://img.shields.io/badge/discuss-github-blue.svg)](https://github.com/rasbt/biopandas/discussions)
@@ -19,7 +19,7 @@
 - Source code repository: [https://github.com/rasbt/biopandas](https://github.com/rasbt/biopandas)
 - PyPI: [https://pypi.python.org/pypi/biopandas](https://pypi.python.org/pypi/biopandas)
 - How to contribute: [https://biopandas.github.io/biopandas/CONTRIBUTING/](https://biopandas.github.io/biopandas/CONTRIBUTING/)
-- Changelog: [./docs/sources/CHANGELOG.md](./docs/sources/CHANGELOG.md)
+- Changelog: [./docs/CHANGELOG.md](./docs/CHANGELOG.md)
 
 <br>
 
@@ -77,7 +77,7 @@ RMSD: 2.6444 Angstrom
 
 - [Python](https://www.python.org) >=3.7
 - [NumPy](http://www.numpy.org) >= 1.11.2
-- [SciPy](https://www.scipy.org/scipylib/index.html) >= 0.18.1
+- [SciPy](https://scipy.org/) >= 0.18.1
 - [Pandas](http://pandas.pydata.org) >= 0.19.1
 
 

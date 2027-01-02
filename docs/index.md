@@ -5,7 +5,7 @@
 
 [![Continuous Integration](https://travis-ci.org/rasbt/biopandas.svg?branch=master)](https://travis-ci.org/rasbt/biopandas)
 [![PyPI Version](https://img.shields.io/pypi/v/biopandas.svg)](https://pypi.python.org/pypi/biopandas/)
-[![License](https://img.shields.io/badge/license-new%20BSD-blue.svg)](https://github.com/biopandas/biopandas/blob/master/LICENSE)
+[![License](https://img.shields.io/badge/license-new%20BSD-blue.svg)](https://github.com/BioPandas/biopandas/blob/main/LICENSE.txt)
 ![Python 3](https://img.shields.io/badge/python-3-blue.svg)
 [![JOSS](http://joss.theoj.org/papers/10.21105/joss.00279/status.svg)](http://joss.theoj.org/papers/10.21105/joss.00279)
 [![Discuss](https://img.shields.io/badge/discuss-github-blue.svg)](https://github.com/biopandas/biopandas/discussions)
