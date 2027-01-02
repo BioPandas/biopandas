@@ -1198,7 +1198,7 @@ print('RMSD: %.4f Angstrom' % r)
       warnings.warn('No ATOM entries have been loaded. '
 
 
-[File links: [lig_conf_1.pdb](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/lig_conf_1.pdb), [lig_conf_2.pdb](https://raw.githubusercontent.com/rasbt/biopandas/master/docs/sources/tutorials/data/lig_conf_2.pdb)]
+[File links: [lig_conf_1.pdb](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/pdb/data/lig_conf_1.pdb), [lig_conf_2.pdb](https://raw.githubusercontent.com/BioPandas/biopandas/main/tests/pdb/data/lig_conf_2.pdb)]
 
 
 ```python

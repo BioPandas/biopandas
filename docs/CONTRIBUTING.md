@@ -19,8 +19,8 @@ and checking off items as you go.
 5. [ ]  Add appropriate unit test functions
 6. [ ]  Run `pytest -sv` and make sure that all unit tests pass
 7. [ ]  Check/improve the test coverage by running `pytest --with-coverage`
-8. [ ]  Add a note about the change to the `./docs/sources/CHANGELOG.md` file
-9. [ ]  Modify documentation in the appropriate location under `biopandas/docs/sources/`
+8. [ ]  Add a note about the change to the `./docs/CHANGELOG.md` file
+9. [ ]  Modify documentation in the appropriate location under `biopandas/docs/`
 10. [ ]  Push the topic branch to the server and create a pull request
 11. [ ]  Check the Travis-CI build passed at [https://travis-ci.org/rasbt/biopandas](https://travis-ci.org/rasbt/biopandas)
 12. [ ]  Check/improve the unit test coverage at [https://coveralls.io/github/rasbt/biopandas](https://coveralls.io/github/rasbt/biopandas)
@@ -162,7 +162,7 @@ $ pytest --with-coverage
 
 #### 4. Documenting the changes
 
-Please add an entry to the `biopandas/docs/sources/CHANGELOG.md` file.
+Please add an entry to the `biopandas/docs/CHANGELOG.md` file.
 If it is a new feature, it would also be nice if you could update the documentation in appropriate location in `biopandas/sources`.
 
 

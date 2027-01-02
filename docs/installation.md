@@ -7,7 +7,7 @@ BioPandas requires the following software and packages:
 
 - [Python](https://www.python.org)  >= 3.7
 - [NumPy](http://www.numpy.org) >= 1.11.2
-- [SciPy](https://www.scipy.org/scipylib/index.html) >= 0.18.1
+- [SciPy](https://scipy.org/) >= 0.18.1
 - [Pandas](http://pandas.pydata.org) >= 0.19.1
 
 
